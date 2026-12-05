@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 
@@ -15,18 +15,18 @@ IMAGE_SIZE = 224
 BATCH_SIZE = 32
 
 CLASS_NAMES = [
-    "paper_cardboard",
-    "plastic_packaging",
-    "glass_packaging",
-    "metal_packaging",
-    "organic_waste",
-    "general_waste",
-    "other_or_not_an_item",
+    "Electronics",
+    "Glass",
+    "Metal",
+    "Organic_waste",
+    "Paper",
+    "Plastic",
+    "Reject",
 ]
 
 CLASS_TO_IDX = {name: i for i, name in enumerate(CLASS_NAMES)}
 
-SPLITS = ["train", "validation", "test"]
+SPLITS = ["train", "validation", "test", "stress"]
 
 MEAN = [0.485, 0.456, 0.406]
 STD = [0.229, 0.224, 0.225]
@@ -83,7 +83,7 @@ class WasteDataset(Dataset):
         image_path, label = self.samples[index]
 
         with Image.open(image_path) as image:
-            image = image.convert("RGB")
+            image = ImageOps.exif_transpose(image).convert("RGB")
             image = self.transform(image)
 
         return image, label

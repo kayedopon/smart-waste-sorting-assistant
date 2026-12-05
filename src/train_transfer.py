@@ -27,9 +27,6 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 MODEL_DIR = Path("models")
 MODEL_DIR.mkdir(exist_ok=True)
 
-mlflow.set_tracking_uri("sqlite:///mlflow.db")
-mlflow.set_experiment("Smart Waste Sorting - Transfer Learning")
-
 
 def set_seed(seed):
 
@@ -182,7 +179,7 @@ def run_experiment(seed, stage, initial_checkpoint=None):
             "initial_checkpoint": str(initial_checkpoint or "ImageNet"),
         })
 
-        mlflow.set_tag("dataset_type", "external_development")
+        mlflow.set_tag("dataset_type", "combined_photo_collection")
 
         start_time = time.perf_counter()
 
@@ -257,6 +254,9 @@ def run_experiment(seed, stage, initial_checkpoint=None):
     return checkpoint_path
 
 if __name__ == "__main__":
+
+    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_experiment("Waste Sorting - Transfer Learning")
 
     print(f"Training device: {DEVICE}")
     print("Precision: FP32 (AMP disabled)")

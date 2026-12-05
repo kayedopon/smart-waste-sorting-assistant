@@ -24,7 +24,7 @@ MODEL_DIR.mkdir(exist_ok=True)
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
-mlflow.set_experiment("Smart Waste Sorting - Baseline CNN")
+mlflow.set_experiment("Waste Sorting - Baseline CNN")
 
 
 def set_seed(seed):
