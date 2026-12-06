@@ -1,0 +1,17 @@
+[
+    {
+        "true_class": "Organic_waste",
+        "predicted_class": "Plastic",
+        "count": 2
+    },
+    {
+        "true_class": "Paper",
+        "predicted_class": "Plastic",
+        "count": 2
+    },
+    {
+        "true_class": "Paper",
+        "predicted_class": "Reject",
+        "count": 2
+    }
+]

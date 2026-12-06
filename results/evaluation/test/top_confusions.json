@@ -1,0 +1,17 @@
+[
+    {
+        "true_class": "Metal",
+        "predicted_class": "Glass",
+        "count": 4
+    },
+    {
+        "true_class": "Metal",
+        "predicted_class": "Plastic",
+        "count": 4
+    },
+    {
+        "true_class": "Glass",
+        "predicted_class": "Metal",
+        "count": 3
+    }
+]

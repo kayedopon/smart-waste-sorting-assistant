@@ -1,0 +1,14 @@
+{
+    "split": "stress",
+    "accuracy": 0.6,
+    "macro_f1": 0.55,
+    "correct_predictions": 18,
+    "incorrect_predictions": 12,
+    "threshold": 0.8,
+    "total_images": 30,
+    "accepted_images": 17,
+    "rejected_images": 13,
+    "correct_accepted": 11,
+    "coverage": 0.5666666666666667,
+    "selective_accuracy": 0.6470588235294118
+}

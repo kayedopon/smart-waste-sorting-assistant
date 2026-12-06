@@ -1,0 +1,14 @@
+{
+    "split": "test",
+    "accuracy": 0.8223684210526315,
+    "macro_f1": 0.8409968067718572,
+    "correct_predictions": 125,
+    "incorrect_predictions": 27,
+    "threshold": 0.8,
+    "total_images": 152,
+    "accepted_images": 113,
+    "rejected_images": 39,
+    "correct_accepted": 107,
+    "coverage": 0.743421052631579,
+    "selective_accuracy": 0.9469026548672567
+}

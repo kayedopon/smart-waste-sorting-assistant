@@ -1,0 +1,14 @@
+{
+    "model_path": "models\\ablations\\augmentation_seed_42.pth",
+    "split": "validation",
+    "target_accuracy": 0.9,
+    "minimum_coverage": 0.5,
+    "target_met": true,
+    "threshold": 0.8,
+    "total_images": 152,
+    "accepted_images": 110,
+    "rejected_images": 42,
+    "correct_accepted": 99,
+    "coverage": 0.7236842105263158,
+    "selective_accuracy": 0.9
+}

@@ -1,0 +1,8 @@
+True / Predicted,Electronics,Glass,Metal,Organic_waste,Paper,Plastic,Reject
+Electronics,13,0,0,0,0,0,0
+Glass,0,22,3,0,0,1,0
+Metal,0,4,23,0,0,4,0
+Organic_waste,0,0,0,17,0,0,0
+Paper,1,0,0,0,13,0,0
+Plastic,0,1,2,1,3,22,1
+Reject,0,0,2,1,1,2,15
