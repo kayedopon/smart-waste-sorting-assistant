@@ -8,7 +8,7 @@ import torch
 from torch import nn, optim
 from torchvision import transforms
 
-from src.dataset import create_loader, MEAN, STD
+from src.dataset import CLASS_NAMES, create_loader, MEAN, STD
 from src.models import create_mobilenet, configure_mobilenet
 from src.train_transfer import set_seed, train_epoch, validate, DEVICE
 
@@ -18,7 +18,7 @@ SEEDS = [42, 123, 2026]
 ABLATIONS = [
     "augmentation",
     "dropout",
-    "lr_schedule",
+    "class_weighting",
 ]
 
 EPOCHS = 15
@@ -27,9 +27,6 @@ LEARNING_RATE = 0.0001
 
 MODEL_DIR = Path("models/ablations")
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
-
-mlflow.set_tracking_uri("sqlite:///mlflow.db")
-mlflow.set_experiment("Smart Waste Sorting - Ablations")
 
 
 def stronger_augmentation():
@@ -81,23 +78,35 @@ def run_ablation(ablation, seed):
     if ablation == "dropout":
         model.classifier[2].p = 0.5
 
-    # Optimizer and scheduler
+    # Loss function and optimizer
 
     criterion = nn.CrossEntropyLoss()
+    val_criterion = nn.CrossEntropyLoss()
+
+    if ablation == "class_weighting":
+
+        labels = [
+            label for _, label in train_loader.dataset.samples
+        ]
+
+        counts = torch.bincount(
+            torch.tensor(labels),
+            minlength=len(CLASS_NAMES),
+        ).float()
+
+        if torch.any(counts == 0):
+            raise ValueError("A training class has no samples")
+
+        weights = counts.sum() / (len(CLASS_NAMES) * counts)
+
+        criterion = nn.CrossEntropyLoss(
+            weight=weights.to(DEVICE)
+        )
 
     optimizer = optim.Adam(
         filter(lambda p: p.requires_grad, model.parameters()),
         lr=LEARNING_RATE,
     )
-
-    scheduler = None
-
-    if ablation == "lr_schedule":
-        scheduler = optim.lr_scheduler.CosineAnnealingLR(
-            optimizer,
-            T_max=EPOCHS,
-            eta_min=1e-6,
-        )
 
     # MLflow experiment
 
@@ -124,18 +133,16 @@ def run_ablation(ablation, seed):
                 "strong" if ablation == "augmentation" else "default"
             ),
             "dropout": 0.5 if ablation == "dropout" else 0.2,
-            "lr_scheduler": (
-                "cosine" if ablation == "lr_schedule" else "constant"
-            ),
+            "class_weighting": ablation == "class_weighting",
             "initial_checkpoint": str(frozen_checkpoint),
         })
 
-        mlflow.set_tag("dataset_type", "external_development")
+        mlflow.set_tag("dataset_type", "combined_photo_collection")
 
         hypotheses = {
             "augmentation": "Stronger augmentation improves generalization",
             "dropout": "Higher dropout reduces overfitting",
-            "lr_schedule": "Cosine annealing improves validation performance",
+            "class_weighting": "Class weighting improves minority-class recognition",
         }
 
         mlflow.set_tag("hypothesis", hypotheses[ablation])
@@ -145,8 +152,6 @@ def run_ablation(ablation, seed):
         # Training loop
 
         for epoch in range(1, EPOCHS + 1):
-
-            current_lr = optimizer.param_groups[0]["lr"]
 
             train_loss, train_acc = train_epoch(
                 model,
@@ -159,7 +164,7 @@ def run_ablation(ablation, seed):
             val_loss, val_acc, val_f1 = validate(
                 model,
                 val_loader,
-                criterion,
+                val_criterion,
             )
 
             mlflow.log_metrics({
@@ -168,7 +173,6 @@ def run_ablation(ablation, seed):
                 "val_loss": val_loss,
                 "val_accuracy": val_acc,
                 "val_macro_f1": val_f1,
-                "learning_rate": current_lr,
             }, step=epoch)
 
             print(
@@ -197,9 +201,6 @@ def run_ablation(ablation, seed):
                     "val_accuracy": val_acc,
                 }, checkpoint_path)
 
-            if scheduler is not None:
-                scheduler.step()
-
         if DEVICE.type == "cuda":
             torch.cuda.synchronize()
 
@@ -225,9 +226,10 @@ def run_ablation(ablation, seed):
     return best_f1
 
 if __name__ == "__main__":
+    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_experiment("Smart Waste Sorting - Ablations")
 
     print(f"Training device: {DEVICE}")
-    print("Precision: FP32 (AMP disabled)")
 
     for ablation in ABLATIONS:
 
