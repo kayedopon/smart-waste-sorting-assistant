@@ -5,5 +5,4 @@ __pycache__/
 data/
 mlflow.db
 checkpoints/
-models/
 mlruns/
