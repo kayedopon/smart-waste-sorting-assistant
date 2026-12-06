@@ -6,3 +6,4 @@ data/
 mlflow.db
 checkpoints/
 models/
+mlruns/
